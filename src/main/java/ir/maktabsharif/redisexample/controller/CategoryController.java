@@ -4,31 +4,36 @@ import ir.maktabsharif.redisexample.model.BaseDto;
 import ir.maktabsharif.redisexample.model.Category;
 import ir.maktabsharif.redisexample.service.CategoryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/category")
 public class CategoryController {
 
     private final CategoryService categoryService;
+    private final MessageSource messageSource;
 
     @PostMapping
-    public ResponseEntity<BaseDto<Category>> addCategory(@RequestBody String name){
+    public ResponseEntity<BaseDto<Category>> addCategory(@RequestBody JsonNode name){
         Category category = Category.builder()
-                .name(name)
+                .name(String.valueOf(name.get("name")))
                 .build();
         Category category1 = categoryService.addOrUpdate(category);
         return ResponseEntity
-                .ok(BaseDto.<Category>builder().data(category1).message("successfully add").build());
+                .ok(BaseDto.<Category>builder().data(category1).message(messageSource.getMessage("success.add.category",null, LocaleContextHolder.getLocale())).build());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<BaseDto<Category>> updateCategory(@PathVariable Long id, @RequestBody String name){
+    public ResponseEntity<BaseDto<Category>> updateCategory(@PathVariable Long id, @RequestBody JsonNode name){
         Category category = categoryService.findById(id);
-        category.setName(name);
+        category.setName(String.valueOf(name.get("name")));
         Category category1 = categoryService.addOrUpdate(category);
         return ResponseEntity.ok(
                 BaseDto.<Category>builder()
