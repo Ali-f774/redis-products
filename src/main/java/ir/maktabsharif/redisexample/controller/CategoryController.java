@@ -1,9 +1,12 @@
 package ir.maktabsharif.redisexample.controller;
 
+import ir.maktabsharif.redisexample.mapper.CategoryMapper;
 import ir.maktabsharif.redisexample.model.BaseDto;
 import ir.maktabsharif.redisexample.model.Category;
+import ir.maktabsharif.redisexample.model.CategoryDto;
 import ir.maktabsharif.redisexample.service.CategoryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.ResponseEntity;
@@ -21,32 +24,32 @@ public class CategoryController {
     private final MessageSource messageSource;
 
     @PostMapping
-    public ResponseEntity<BaseDto<Category>> addCategory(@RequestBody JsonNode name){
+    public ResponseEntity<BaseDto<CategoryDto>> addCategory(@RequestBody JsonNode name){
         Category category = Category.builder()
                 .name(String.valueOf(name.get("name")))
                 .build();
-        Category category1 = categoryService.addOrUpdate(category);
+        CategoryDto category1 = categoryService.addOrUpdate(category);
         return ResponseEntity
-                .ok(BaseDto.<Category>builder().data(category1).message(messageSource.getMessage("success.add.category",null, LocaleContextHolder.getLocale())).build());
+                .ok(BaseDto.<CategoryDto>builder().data(category1).message(messageSource.getMessage("success.add.category",null, LocaleContextHolder.getLocale())).build());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<BaseDto<Category>> updateCategory(@PathVariable Long id, @RequestBody JsonNode name){
-        Category category = categoryService.findById(id);
+    public ResponseEntity<BaseDto<CategoryDto>> updateCategory(@PathVariable Long id, @RequestBody JsonNode name){
+        CategoryDto category = categoryService.findById(id);
         category.setName(String.valueOf(name.get("name")));
-        Category category1 = categoryService.addOrUpdate(category);
+        CategoryDto category1 = categoryService.addOrUpdate(CategoryMapper.toEntity(category));
         return ResponseEntity.ok(
-                BaseDto.<Category>builder()
+                BaseDto.<CategoryDto>builder()
                         .data(category1)
                         .message("successfully updated")
                         .build()
         );
     }
     @GetMapping("/{id}")
-    public ResponseEntity<BaseDto<Category>> getCategoryById(@PathVariable Long id){
-        Category category = categoryService.findById(id);
+    public ResponseEntity<BaseDto<CategoryDto>> getCategoryById(@PathVariable Long id){
+        CategoryDto category = categoryService.findById(id);
         return ResponseEntity.ok(
-                BaseDto.<Category>builder()
+                BaseDto.<CategoryDto>builder()
                         .data(category)
                         .message("this is your category")
                         .build()
@@ -54,9 +57,9 @@ public class CategoryController {
     }
 
     @GetMapping
-    public ResponseEntity<BaseDto<List<Category>>> getAll(){
+    public ResponseEntity<BaseDto<List<CategoryDto>>> getAll(){
         return ResponseEntity.ok(
-                BaseDto.<List<Category>>builder()
+                BaseDto.<List<CategoryDto>>builder()
                         .data(categoryService.findAll())
                         .message("this is your all categories")
                         .build()

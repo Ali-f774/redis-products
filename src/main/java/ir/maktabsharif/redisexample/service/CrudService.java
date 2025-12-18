@@ -2,9 +2,9 @@ package ir.maktabsharif.redisexample.service;
 
 import java.util.List;
 
-public interface CrudService<T>{
+public interface CrudService<T,R>{
 
-    T addOrUpdate(T t);
+    T addOrUpdate(R t);
 
     T findById(Long id);
 

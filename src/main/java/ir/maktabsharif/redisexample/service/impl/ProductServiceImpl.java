@@ -1,9 +1,14 @@
 package ir.maktabsharif.redisexample.service.impl;
 
+import ir.maktabsharif.redisexample.mapper.ProductMapper;
+import ir.maktabsharif.redisexample.model.AddProductDto;
 import ir.maktabsharif.redisexample.model.Product;
 import ir.maktabsharif.redisexample.repository.ProductRepository;
 import ir.maktabsharif.redisexample.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,24 +18,31 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository repository;
+    private final ProductMapper productMapper;
 
+    @CachePut(value = "all_product",key = "#result.id")
+    @CacheEvict(value = "all_product",key = "'all'")
     @Override
-    public Product addOrUpdate(Product product) {
-        return repository.save(product);
+    public AddProductDto addOrUpdate(Product product) {
+         return productMapper.toDto(repository.save(product));
     }
 
+    @Cacheable(value = "all_product",key = "#id")
     @Override
-    public Product findById(Long id) {
-        return repository.findById(id).orElseThrow(IllegalArgumentException::new);
+    public AddProductDto findById(Long id) {
+        return productMapper.toDto(repository.findById(id).orElseThrow(IllegalArgumentException::new));
     }
 
+    @Cacheable(value = "all_product",key = "'all'")
     @Override
-    public List<Product> findAll() {
-        return repository.findAll();
+    public List<AddProductDto> findAll() {
+        return repository.findAll().stream().map(productMapper::toDto).toList();
     }
 
+
+    @CacheEvict(value = "all_product",key = "#id")
     @Override
     public void deleteById(Long id) {
-        repository.delete(findById(id));
+        repository.deleteById(id);
     }
 }

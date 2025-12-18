@@ -1,9 +1,14 @@
 package ir.maktabsharif.redisexample.model;
 
-public record AddProductDto(
-        String name,
-        Double price,
-        Integer stock,
-        Long categoryId
-) {
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@AllArgsConstructor
+@Data
+public class AddProductDto{
+       private Long id;
+       private String name;
+       private Double price;
+       private Integer stock;
+       private Long categoryId;
 }
